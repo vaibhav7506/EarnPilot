@@ -1,0 +1,38 @@
+{
+  "name": "earnpilot",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.1",
+  "engines": {
+    "node": ">=22.12 <27",
+    "pnpm": ">=10.34.1 <11"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "dev": "pnpm --filter @earnpilot/web dev",
+    "format": "biome format --write . && uv run ruff format services",
+    "format:check": "biome format . && uv run ruff format --check services",
+    "lint": "biome lint . && uv run ruff check services",
+    "typecheck": "pnpm -r --if-present typecheck && uv run mypy services/api/app services/worker/worker",
+    "test": "pnpm -r --if-present test && uv run pytest services/api/tests services/worker/tests",
+    "generate:openapi": "uv run --package earnpilot-api python services/api/scripts/export_openapi.py",
+    "generate:client": "pnpm --filter @earnpilot/openapi-client generate",
+    "generate": "pnpm generate:openapi && pnpm generate:client",
+    "check:generated": "uv run --package earnpilot-api python services/api/scripts/export_openapi.py --check && pnpm --filter @earnpilot/openapi-client check:generated",
+    "check:migrations": "uv run python scripts/check_migrations.py",
+    "audit:js": "pnpm audit --audit-level high",
+    "audit:python": "uv run pip-audit",
+    "check:web-budgets": "node scripts/check_web_budgets.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:generated"
+  },
+  "pnpm": {
+    "overrides": {
+      "brace-expansion": "5.0.8",
+      "postcss": "8.5.18",
+      "sharp": "0.35.0"
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.4"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@earnpilot/openapi-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "generate": "node scripts/generate.mjs",
+    "check:generated": "node scripts/check-generated.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "openapi-typescript-codegen": "0.31.0",
+    "typescript": "5.8.3"
+  }
+}
