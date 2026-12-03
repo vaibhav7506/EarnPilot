@@ -1,0 +1,21 @@
+repos:
+  - repo: local
+    hooks:
+      - id: biome
+        name: biome fast checks
+        entry: pnpm exec biome check --no-errors-on-unmatched
+        language: system
+        types_or: [javascript, jsx, json, ts, tsx]
+        pass_filenames: true
+      - id: ruff
+        name: ruff fast checks
+        entry: uv run ruff check
+        language: system
+        types: [python]
+        pass_filenames: true
+      - id: secret-shapes
+        name: reject committed environment files
+        entry: uv run python scripts/check_secret_files.py
+        language: system
+        pass_filenames: false
+        always_run: true

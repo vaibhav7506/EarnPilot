@@ -1,0 +1,24 @@
+title = "EarnPilot secret scanning"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders are intentionally non-secret"
+regexTarget = "match"
+regexes = [
+  '''<local-password>''',
+  '''<generate-a-local-password>''',
+  '''<required-outside-development>'''
+]
+paths = [
+  '''(?:^|/)\.mypy_cache(?:/|$)''',
+  '''(?:^|/)\.next(?:/|$)''',
+  '''(?:^|/)\.open-next(?:/|$)''',
+  '''(?:^|/)\.ruff_cache(?:/|$)''',
+  '''(?:^|/)\.tools(?:/|$)''',
+  '''(?:^|/)\.venv(?:/|$)''',
+  '''(?:^|/)\.wrangler(?:/|$)''',
+  '''(?:^|/)dist(?:/|$)''',
+  '''(?:^|/)node_modules(?:/|$)'''
+]

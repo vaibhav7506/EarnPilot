@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: earnpilot
+          POSTGRES_PASSWORD: ci-ephemeral-only
+          POSTGRES_DB: earnpilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U earnpilot -d earnpilot"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      APP_ENV: development
+      APP_VERSION: ci
+      LOG_LEVEL: INFO
+      API_BASE_URL: http://127.0.0.1:8080
+      DATABASE_URL: postgresql+psycopg://earnpilot:ci-ephemeral-only@127.0.0.1:5432/earnpilot
+      ARTIFACT_STORAGE_PROVIDER: filesystem
+      ARTIFACT_LOCAL_ROOT: /tmp/earnpilot-artifacts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.1
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: 0.11.16
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen --all-packages --all-groups
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm check:web-budgets
+      - run: pnpm check:generated
+      - run: pnpm check:migrations
+      - run: pnpm audit:js
+      - run: pnpm audit:python
+      - run: uv run python scripts/check_secret_files.py
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
