@@ -1,0 +1,18 @@
+{
+  "name": "runner-bootstrap-https-only",
+  "selector": {
+    "all": true
+  },
+  "rules": [
+    {
+      "action": "allow",
+      "direction": "egress",
+      "ports": [
+        {
+          "protocol": "tcp",
+          "port": 443
+        }
+      ]
+    }
+  ]
+}

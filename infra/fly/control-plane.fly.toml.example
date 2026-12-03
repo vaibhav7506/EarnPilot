@@ -1,0 +1,41 @@
+app = "earnpilot-production-control"
+primary_region = "sin"
+
+[build]
+  dockerfile = "infra/docker/api.Dockerfile"
+
+[env]
+  APP_ENV = "production"
+  APP_VERSION = "replace-with-release-id"
+  LOG_LEVEL = "INFO"
+  ARTIFACT_STORAGE_PROVIDER = "r2"
+  PRODUCTION_RUNNER_ENABLED = "true"
+
+[processes]
+  app = "uvicorn app.main:app --app-dir services/api --host 0.0.0.0 --port 8080"
+  scheduler = "earnpilot-scheduler"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/ready"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["scheduler"]

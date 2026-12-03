@@ -1,0 +1,30 @@
+{
+  "rules": [
+    {
+      "id": "expire-temporary-run-inputs",
+      "enabled": true,
+      "conditions": {
+        "prefix": "production/runs/temporary/"
+      },
+      "deleteObjectsTransition": {
+        "condition": {
+          "maxAge": 2592000,
+          "type": "Age"
+        }
+      }
+    },
+    {
+      "id": "abort-incomplete-uploads",
+      "enabled": true,
+      "conditions": {
+        "prefix": ""
+      },
+      "abortMultipartUploadsTransition": {
+        "condition": {
+          "maxAge": 86400,
+          "type": "Age"
+        }
+      }
+    }
+  ]
+}

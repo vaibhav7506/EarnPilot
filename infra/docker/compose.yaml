@@ -1,0 +1,117 @@
+name: earnpilot
+
+services:
+  postgres:
+    image: docker.io/library/postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      APP_ENV: development
+      APP_VERSION: ${APP_VERSION:?Set APP_VERSION in .env}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      ARTIFACT_STORAGE_PROVIDER: filesystem
+      ARTIFACT_LOCAL_ROOT: /workspace/.local/artifacts
+      API_AUTH_SECRET: ${API_AUTH_SECRET:?Set API_AUTH_SECRET in .env}
+      GITHUB_ADMIN_USER_ID: ${GITHUB_ADMIN_USER_ID:?Set GITHUB_ADMIN_USER_ID in .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      - artifact-data:/workspace/.local/artifacts
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      [
+        "sh",
+        "-c",
+        "alembic -c services/api/alembic.ini upgrade head && exec uvicorn app.main:app --app-dir services/api --host 0.0.0.0 --port 8080",
+      ]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/ready', timeout=2)",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+      target: development
+    environment:
+      APP_ENV: development
+      APP_VERSION: ${APP_VERSION:?Set APP_VERSION in .env}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      API_BASE_URL: http://api:8080
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID:?Set GITHUB_APP_CLIENT_ID in .env}
+      GITHUB_APP_CLIENT_SECRET: ${GITHUB_APP_CLIENT_SECRET:?Set GITHUB_APP_CLIENT_SECRET in .env}
+      GITHUB_ADMIN_USER_ID: ${GITHUB_ADMIN_USER_ID:?Set GITHUB_ADMIN_USER_ID in .env}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?Set AUTH_SESSION_SECRET in .env}
+      API_AUTH_SECRET: ${API_AUTH_SECRET:?Set API_AUTH_SECRET in .env}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/ready').then(r=>{if(!r.ok)process.exit(1)})",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /root/.config:rw,noexec,nosuid,size=16m
+      - /workspace/apps/web/.next:rw,noexec,nosuid,size=256m
+      - /workspace/apps/web/.wrangler:rw,noexec,nosuid,size=64m
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 768m
+    cpus: 1
+
+volumes:
+  postgres-data:
+  artifact-data:
