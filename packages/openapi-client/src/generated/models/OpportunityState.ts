@@ -1,0 +1,31 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export enum OpportunityState {
+    DISCOVERED = 'DISCOVERED',
+    NORMALIZED = 'NORMALIZED',
+    INELIGIBLE = 'INELIGIBLE',
+    ELIGIBLE = 'ELIGIBLE',
+    SCORING = 'SCORING',
+    SCORED = 'SCORED',
+    SHORTLISTED = 'SHORTLISTED',
+    SELECTED = 'SELECTED',
+    PLANNING = 'PLANNING',
+    PLAN_READY = 'PLAN_READY',
+    EXECUTING = 'EXECUTING',
+    EXECUTION_FAILED = 'EXECUTION_FAILED',
+    REVIEW_READY = 'REVIEW_READY',
+    APPROVAL_PENDING = 'APPROVAL_PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
+    SUBMITTING = 'SUBMITTING',
+    SUBMITTED = 'SUBMITTED',
+    UNDER_REVIEW = 'UNDER_REVIEW',
+    ACCEPTED = 'ACCEPTED',
+    MERGED = 'MERGED',
+    PAID = 'PAID',
+    CLOSED_UNPAID = 'CLOSED_UNPAID',
+    ABANDONED = 'ABANDONED',
+    STALE = 'STALE',
+}
