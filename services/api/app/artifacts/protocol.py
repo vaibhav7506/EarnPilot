@@ -1,0 +1,9 @@
+from typing import Protocol
+
+
+class ArtifactStorage(Protocol):
+    def put(self, key: str, content: bytes) -> None: ...
+
+    def get(self, key: str) -> bytes: ...
+
+    def delete(self, key: str) -> None: ...
