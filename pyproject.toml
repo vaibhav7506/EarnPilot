@@ -1,0 +1,47 @@
+[project]
+name = "earnpilot-workspace"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "httpx==0.28.1",
+  "mypy==2.3.0",
+  "pip-audit==2.10.1",
+  "pre-commit==4.6.0",
+  "pytest==9.1.1",
+  "pytest-cov==7.1.0",
+  "ruff==0.15.22",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.11.16,<0.12"
+
+[tool.uv.workspace]
+members = ["services/api", "services/worker"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = ["spikes", "validation"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+exclude = "^(spikes|validation)/"
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers --basetemp=.tools/pytest-tmp -q"
+cache_dir = ".tools/pytest-cache"
+testpaths = ["services/api/tests", "services/worker/tests"]
