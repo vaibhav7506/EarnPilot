@@ -1,0 +1,2 @@
+EarnPilot Phase 2 harmless R2 round-trip artifact.
+
